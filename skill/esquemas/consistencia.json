@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "estado": {"type": "string", "enum": ["alineado", "divergencias_menores", "inconsistente"]},
+    "resumen": {"type": "string", "description": "Balance de consistencia entre doc/spec y código en 1-3 frases"},
+    "puntos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {"type": "string"},
+          "estado": {"type": "string", "enum": ["cumple", "diverge", "no_encontrado"]},
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"},
+          "detalle": {"type": "string"}
+        },
+        "required": ["item", "estado", "detalle"]
+      }
+    }
+  },
+  "required": ["estado", "resumen", "puntos"]
+}

@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "conclusion": {"type": "string", "description": "Síntesis directa en 1-4 frases (máximo 600 caracteres); el detalle va en evidencias"},
+    "confianza": {"type": "string", "enum": ["alta", "media", "baja"]},
+    "evidencias": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"},
+          "muestra": {"type": "string", "description": "texto literal corto de esa línea"}
+        },
+        "required": ["ruta", "linea", "muestra"]
+      }
+    },
+    "supuestos": {"type": "array", "items": {"type": "string"}},
+    "que_cambiaria_mi_opinion": {"type": "string"},
+    "preguntas_abiertas": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["conclusion", "confianza", "evidencias"]
+}

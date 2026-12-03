@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "resumen": {"type": "string", "description": "Qué cambia y por qué, en 1-3 frases (máximo 500 caracteres)"},
+    "causa_raiz": {"type": "string", "description": "Si es un arreglo: causa raíz con ruta:línea; si no aplica, cadena vacía"},
+    "ediciones": {
+      "type": "array",
+      "description": "Cambios propuestos, en orden. Vacío si falta información (explicar en preguntas)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string", "description": "ruta relativa al workspace"},
+          "buscar": {"type": "string", "description": "texto EXACTO del archivo actual (líneas completas, sin números de línea), único en el archivo; vacío solo para crear un archivo nuevo"},
+          "reemplazar": {"type": "string", "description": "texto final completo de ese bloque"},
+          "motivo": {"type": "string", "description": "por qué, en una frase"}
+        },
+        "required": ["ruta", "buscar", "reemplazar"]
+      }
+    },
+    "riesgos": {"type": "array", "items": {"type": "string"}},
+    "pruebas_sugeridas": {"type": "array", "items": {"type": "string"}, "description": "comandos o casos concretos para comprobar el cambio"},
+    "supuestos": {"type": "array", "items": {"type": "string"}},
+    "preguntas": {"type": "array", "items": {"type": "string"}, "description": "decisiones que debe tomar el usuario"}
+  },
+  "required": ["resumen", "ediciones"]
+}

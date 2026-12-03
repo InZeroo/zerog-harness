@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "simbolo": {"type": "string", "description": "Nombre de la función, clase, struct, campo o contrato evaluado"},
+    "definicion": {
+      "type": "object",
+      "properties": {
+        "ruta": {"type": "string"},
+        "linea": {"type": "integer"},
+        "firma": {"type": "string"}
+      },
+      "required": ["ruta", "linea"]
+    },
+    "llamadores": {
+      "type": "array",
+      "description": "Todos los consumidores/llamadores reales encontrados con ruta y línea",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"},
+          "contexto": {"type": "string"},
+          "riesgo": {"type": "string", "description": "qué se rompería o habría que ajustar"}
+        },
+        "required": ["ruta", "linea", "riesgo"]
+      }
+    },
+    "invariantes": {"type": "array", "items": {"type": "string"}},
+    "archivos_a_tocar": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["simbolo", "definicion", "llamadores"]
+}

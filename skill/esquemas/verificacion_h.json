@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "veredicto": {"type": "string", "enum": ["limpio", "bugs_menores", "bugs_reales"]},
+    "resumen": {"type": "string", "description": "Diagnóstico directo en 1-3 frases (máximo 500 caracteres)"},
+    "hallazgos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severidad": {"type": "string", "enum": ["alta", "media", "baja"]},
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"},
+          "bug": {"type": "string"},
+          "evidencia": {"type": "string", "description": "código o condición concreta vista"},
+          "como_arreglar": {"type": "string"}
+        },
+        "required": ["severidad", "ruta", "linea", "bug"]
+      }
+    },
+    "no_verificado": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["veredicto", "resumen", "hallazgos"]
+}

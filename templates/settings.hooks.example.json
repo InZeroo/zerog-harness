@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python ~/.claude/skills/antigravity/agy_delegar.py *)",
+      "PowerShell(python ~/.claude/skills/antigravity/agy_delegar.py *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/rescate_compactacion.py",
+            "timeout": 30,
+            "statusMessage": "Restoring literal workspace state and background Antigravity tasks..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/lectura_grande.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

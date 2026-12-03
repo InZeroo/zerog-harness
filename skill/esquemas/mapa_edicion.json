@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "resumen": {"type": "string", "description": "Síntesis del flujo o arquitectura encontrada en 1-3 frases (máximo 500 caracteres)"},
+    "archivos_clave": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "lineas": {"type": "string", "description": "tramo relevante, p. ej. 120-210"},
+          "que_hace": {"type": "string", "description": "papel exacto en 1-2 frases"},
+          "donde_tocar": {"type": "string", "description": "función o líneas sugeridas si aplica"}
+        },
+        "required": ["ruta", "que_hace"]
+      }
+    },
+    "dependencias": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"},
+          "detalle": {"type": "string"}
+        },
+        "required": ["ruta", "linea", "detalle"]
+      }
+    },
+    "tramos_para_leer": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Los 2-5 tramos exactos más útiles para que el agente verifique y edite",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea_inicio": {"type": "integer"},
+          "linea_fin": {"type": "integer"},
+          "motivo": {"type": "string"}
+        },
+        "required": ["ruta", "linea_inicio", "linea_fin", "motivo"]
+      }
+    }
+  },
+  "required": ["resumen", "archivos_clave", "tramos_para_leer"]
+}

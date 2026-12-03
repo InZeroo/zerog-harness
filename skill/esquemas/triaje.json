@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "properties": {
+    "resumen_contexto": {"type": "string", "description": "Qué hace el área en 2-4 frases neutras (máximo 500 caracteres). NO respondas la pregunta ni adelantes la conclusión: quien lo lee forma su postura a ciegas"},
+    "archivos_argon": {
+      "type": "array", "maxItems": 8,
+      "description": "5-8 archivos o tramos amplios para el modelo de razonamiento, del más al menos importante",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "lineas": {"type": "string", "description": "tramo opcional, p. ej. 120-480; vacío = archivo entero"},
+          "motivo": {"type": "string", "description": "Qué contiene el archivo o tramo (funciones, datos, flujo) en una frase neutra. NO diagnostiques ni nombres la causa ni lo que está mal: quien lo lee forma su postura a ciegas"}
+        },
+        "required": ["ruta", "motivo"]
+      }
+    },
+    "tramos_claude": {
+      "type": "array", "maxItems": 3,
+      "description": "2-3 tramos cortos del núcleo de la pregunta; entre todos ~250-300 líneas como máximo",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea_inicio": {"type": "integer"},
+          "linea_fin": {"type": "integer"},
+          "motivo": {"type": "string", "description": "Qué contiene el archivo o tramo (funciones, datos, flujo) en una frase neutra. NO diagnostiques ni nombres la causa ni lo que está mal: quien lo lee forma su postura a ciegas"}
+        },
+        "required": ["ruta", "linea_inicio", "linea_fin", "motivo"]
+      }
+    }
+  },
+  "required": ["resumen_contexto", "archivos_argon", "tramos_claude"]
+}

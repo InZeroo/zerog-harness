@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "properties": {
+    "resumen": {"type": "string", "description": "Resumen técnico en 1-3 frases de la pieza sintetizada (máximo 500 caracteres)"},
+    "hechos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tema": {"type": "string"},
+          "dato_exacto": {"type": "string", "description": "comportamiento, invariante, offset o regla verificada"},
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"}
+        },
+        "required": ["tema", "dato_exacto", "ruta", "linea"]
+      }
+    },
+    "constantes_y_firmas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "identificador": {"type": "string"},
+          "valor_o_firma": {"type": "string"},
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"}
+        },
+        "required": ["identificador", "valor_o_firma", "ruta", "linea"]
+      }
+    },
+    "no_confirmado": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["resumen", "hechos", "constantes_y_firmas"]
+}

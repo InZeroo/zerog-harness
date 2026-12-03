@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "resumen": {"type": "string", "description": "Qué se implementó, en 1-3 frases (máximo 500 caracteres)"},
+    "archivos_tocados": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "lineas": {"type": "string", "description": "tramo tocado, p. ej. 120-140"},
+          "cambio": {"type": "string", "description": "qué cambió en ese archivo, en 1-2 frases"}
+        },
+        "required": ["ruta", "cambio"]
+      }
+    },
+    "causa_raiz": {"type": "string", "description": "Si es un arreglo: causa raíz con ruta:línea; si no aplica, cadena vacía"},
+    "no_hecho": {"type": "array", "items": {"type": "string"}, "description": "partes de la tarea que no se hicieron y por qué"},
+    "riesgos": {"type": "array", "items": {"type": "string"}},
+    "pruebas_sugeridas": {"type": "array", "items": {"type": "string"}, "description": "comandos o casos concretos para comprobar el cambio"},
+    "supuestos": {"type": "array", "items": {"type": "string"}},
+    "preguntas": {"type": "array", "items": {"type": "string"}, "description": "decisiones que debe tomar el usuario"}
+  },
+  "required": ["resumen", "archivos_tocados"]
+}

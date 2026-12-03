@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "properties": {
+    "veredicto": {"type": "string", "enum": ["aprobar", "aprobar_con_cambios", "rehacer"]},
+    "resumen": {"type": "string", "description": "Tu opinión del plan en 1-3 frases (máximo 400 caracteres)"},
+    "por_paso": {
+      "type": "array",
+      "description": "Un elemento por cada paso numerado del plan, en orden",
+      "items": {
+        "type": "object",
+        "properties": {
+          "paso": {"type": "string", "description": "número del paso, p. ej. 3 o 3b"},
+          "postura": {"type": "string", "enum": ["de_acuerdo", "cambiar", "quitar"]},
+          "razon": {"type": "string", "description": "por qué, en 1-2 frases; vacío si de_acuerdo sin matices"},
+          "cambio_propuesto": {"type": "string", "description": "qué escribirías en su lugar; vacío si de_acuerdo"},
+          "evidencias": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {"ruta": {"type": "string"}, "linea": {"type": "integer"}, "muestra": {"type": "string"}},
+              "required": ["ruta", "linea", "muestra"]
+            }
+          }
+        },
+        "required": ["paso", "postura"]
+      }
+    },
+    "faltan": {
+      "type": "array",
+      "description": "Pasos, casos o riesgos que el plan no cubre",
+      "items": {
+        "type": "object",
+        "properties": {"que": {"type": "string"}, "por_que": {"type": "string"}},
+        "required": ["que", "por_que"]
+      }
+    },
+    "alternativa": {"type": "string", "description": "Solo si ves un enfoque claramente mejor que el plan entero; si no, vacío"},
+    "preguntas_para_el_usuario": {"type": "array", "items": {"type": "string"}, "description": "Decisiones que no le corresponden ni al agente ni a ti"}
+  },
+  "required": ["veredicto", "resumen", "por_paso"]
+}

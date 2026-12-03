@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "properties": {
+    "objetivo": {"type": "string", "description": "Qué se quiere lograr, en 1-2 frases"},
+    "contexto_verificado": {
+      "type": "array",
+      "description": "Hechos del código que sostienen el plan, cada uno con su cita",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"},
+          "hecho": {"type": "string"}
+        },
+        "required": ["ruta", "linea", "hecho"]
+      }
+    },
+    "pasos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "n": {"type": "integer"},
+          "descripcion": {"type": "string"},
+          "archivos": {"type": "array", "items": {"type": "string"}, "description": "ruta o ruta:línea a tocar"},
+          "independiente": {"type": "boolean", "description": "true si puede hacerse sin los demás pasos"},
+          "riesgo": {"type": "string", "enum": ["bajo", "medio", "alto"]}
+        },
+        "required": ["n", "descripcion", "archivos"]
+      }
+    },
+    "decisiones_abiertas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "decision": {"type": "string"},
+          "opciones": {"type": "array", "items": {"type": "string"}},
+          "recomendacion": {"type": "string"}
+        },
+        "required": ["decision", "recomendacion"]
+      }
+    },
+    "riesgos": {"type": "array", "items": {"type": "string"}},
+    "pruebas": {"type": "array", "items": {"type": "string"}, "description": "cómo comprobar el resultado"},
+    "fuera_de_alcance": {"type": "array", "items": {"type": "string"}},
+    "tramos_para_leer": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea_inicio": {"type": "integer"},
+          "linea_fin": {"type": "integer"},
+          "motivo": {"type": "string"}
+        },
+        "required": ["ruta", "linea_inicio", "linea_fin", "motivo"]
+      }
+    }
+  },
+  "required": ["objetivo", "contexto_verificado", "pasos"]
+}

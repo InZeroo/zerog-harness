@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "resumen": {"type": "string", "description": "Síntesis técnica del fallo o log en 1-3 frases (máximo 500 caracteres)"},
+    "causa_raiz": {
+      "type": "object",
+      "properties": {
+        "estado": {"type": "string", "enum": ["confirmada", "probable", "no_confirmada"]},
+        "explicacion": {"type": "string"},
+        "ruta": {"type": "string"},
+        "linea": {"type": "integer"}
+      },
+      "required": ["estado", "explicacion"]
+    },
+    "errores_clave": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cita_log": {"type": "string", "description": "entrada.txt:línea o ruta_log:línea"},
+          "detalle": {"type": "string"}
+        },
+        "required": ["cita_log", "detalle"]
+      }
+    },
+    "tramos_para_leer": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea_inicio": {"type": "integer"},
+          "linea_fin": {"type": "integer"},
+          "motivo": {"type": "string"}
+        },
+        "required": ["ruta", "linea_inicio", "linea_fin", "motivo"]
+      }
+    }
+  },
+  "required": ["resumen", "causa_raiz", "errores_clave", "tramos_para_leer"]
+}

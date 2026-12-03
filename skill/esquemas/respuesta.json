@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "respuesta": {"type": "string", "description": "Respuesta directa a la pregunta (máximo 1200 caracteres)"},
+    "confianza": {"type": "string", "enum": ["alta", "media", "baja"]},
+    "evidencia": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea": {"type": "integer"},
+          "cita": {"type": "string", "description": "fragmento literal corto que lo prueba"}
+        },
+        "required": ["ruta", "linea", "cita"]
+      }
+    },
+    "no_confirmado": {"type": "array", "items": {"type": "string"}, "description": "lo que no se pudo confirmar en el código"},
+    "tramos_para_leer": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruta": {"type": "string"},
+          "linea_inicio": {"type": "integer"},
+          "linea_fin": {"type": "integer"},
+          "motivo": {"type": "string"}
+        },
+        "required": ["ruta", "linea_inicio", "linea_fin", "motivo"]
+      }
+    }
+  },
+  "required": ["respuesta", "confianza", "evidencia"]
+}

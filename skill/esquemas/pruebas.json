@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "cobertura_actual": {"type": "string", "enum": ["completa", "parcial", "insuficiente"]},
+    "resumen": {"type": "string", "description": "Evaluación directa en 1-3 frases de lo cubierto y lo ausente (máximo 500 caracteres)"},
+    "huecos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severidad": {"type": "string", "enum": ["alta", "media", "baja"]},
+          "ruta": {"type": "string", "description": "archivo de implementación afectado"},
+          "linea": {"type": "integer"},
+          "escenario_sin_cubrir": {"type": "string", "description": "condición borde, fallo o regresión sin test"},
+          "asercion_sugerida": {"type": "string", "description": "entrada concreta y resultado esperado"},
+          "archivo_test": {"type": "string", "description": "archivo de pruebas donde añadirlo"}
+        },
+        "required": ["severidad", "ruta", "linea", "escenario_sin_cubrir", "asercion_sugerida"]
+      }
+    }
+  },
+  "required": ["cobertura_actual", "resumen", "huecos"]
+}

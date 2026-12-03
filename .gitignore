@@ -1,0 +1,24 @@
+# Bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Backups & temp files
+*.bak
+*.bak-*
+*.tmp
+*.swp
+
+# Local runtime state, telemetry & quota caches (user-specific)
+uso.csv
+auditoria.csv
+cuota_cache.json
+vetos_escritura.json
+consejos/
+parches/
+zerog-rescues/
+
+# OS metadata
+.DS_Store
+Thumbs.db
