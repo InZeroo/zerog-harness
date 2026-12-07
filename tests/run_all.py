@@ -10,6 +10,7 @@ SUITES = [
     "test_agy_parche.py",
     "test_lectura_grande.py",
     "test_rescate_compactacion.py",
+    "test_subagentes_antigravity.py",
     "test_auditar_modelos.py",
     "test_install.py",
 ]

@@ -80,17 +80,17 @@ MODOS_HYDROGEN = {
 }
 MODOS_ESCRITURA = ("implementar", "implementar-argon", "arreglo")
 PARCHES_DIR = os.path.join(DIR, "parches")
-# Cascada 429 por familia (2026-11-28): Neon y Argon tienen cuotas distintas, así que se cubren
-# entre sí antes de bajar a Hydrogen. Los modos que escriben código no bajan a Flash.
-ORDEN_FALLBACK = {"carbon": ("argon", "neon", "hydrogen", "flash", "sonnet"),
-                  "argon": ("neon", "hydrogen", "flash", "sonnet"),
-                  "neon": ("argon", "hydrogen", "flash", "sonnet"),
-                  "hydrogen": ("flash", "sonnet"),
-                  "flash": ("sonnet",)}
-ALIAS_FALLBACK = {"argon": ("argon-high", "gemini-4-argon-high"),
+# Cascada 429 por familia (actualizada agy 1.5.25, 2026-12-07): gemini-4-argon-* y
+# gemini-3.8-flash-* fueron retirados; Argon apunta a gemini-pro-orchestrator-argon.
+ORDEN_FALLBACK = {"carbon": ("argon", "neon", "hydrogen", "sonnet"),
+                  "argon": ("neon", "hydrogen", "sonnet"),
+                  "neon": ("argon", "hydrogen", "sonnet"),
+                  "hydrogen": ("sonnet",),
+                  "flash": ("hydrogen", "sonnet")}
+ALIAS_FALLBACK = {"argon": ("orquestador-argon", "gemini-pro-orchestrator-argon"),
                   "neon": ("neon-xhigh", "gemini-4-neon-xhigh"),
                   "hydrogen": ("hydrogen-xhigh", "gemini-4-hydrogen-xhigh"),
-                  "flash": ("flash", "gemini-3.8-flash-high"),
+                  "flash": ("flash", "gemini-4-hydrogen-low"),
                   "sonnet": ("sonnet", "claude-sonnet-5-5-high")}
 CONTRATO_ESCRITURA = (
     "Te invoca un agente de programación (Claude Code, Gemini CLI, Codex u otro) como IMPLEMENTADOR; "
@@ -159,19 +159,19 @@ DEFECTO = {
         "carbon-medium": "gemini-4-carbon-medium",
         "carbon-low": "gemini-4-carbon-low",
         "orquestador-carbon": "gemini-pro-orchestrator",
-        "flash": "gemini-3.8-flash-high",
-        "flash-low": "gemini-3.8-flash-low",
-        "argon": "gemini-4-argon-medium",
-        "argon-medium": "gemini-4-argon-medium",
-        "argon-high": "gemini-4-argon-high",
-        "argon-low": "gemini-4-argon-low",
+        "flash": "gemini-4-hydrogen-low",
+        "flash-low": "gemini-4-hydrogen-low",
+        "argon": "gemini-pro-orchestrator-argon",
+        "argon-medium": "gemini-pro-orchestrator-argon",
+        "argon-high": "gemini-pro-orchestrator-argon",
+        "argon-low": "gemini-pro-orchestrator-argon",
         "orquestador-argon": "gemini-pro-orchestrator-argon",
         "rapido": "gemini-4-hydrogen-medium",
-        "normal": "gemini-4-argon-medium",
-        "fino": "gemini-4-argon-high",
+        "normal": "gemini-pro-orchestrator-argon",
+        "fino": "gemini-pro-orchestrator-argon",
         "sonnet": "claude-sonnet-5-5-high",
         "opus": "claude-opus-5-5-high",
-        "gpt": "gpt-oss-120b-medium",
+        "gpt": "claude-sonnet-5-5-low",
     },
     "timeout": 300,
     "limite_argumento": 24000,  # la línea de comandos de Windows corta hacia 32K caracteres
@@ -929,22 +929,28 @@ def _ejecutar_una(cfg, a, cwd, modelo, seleccion, etiqueta, esquema, rutas_lote,
                           "rutas relativas a él):\n" + "\n".join(filas))
         regla_esq = getattr(a, "regla_esquema", None) or REGLA_ESQUEMA
         refuerzo_claude = ""
+        cierre_claude = ""
         if not getattr(a, "contrato", None) and familia(modelo) in ("sonnet", "opus"):
             refuerzo_claude = (
                 "RESTRICCIÓN ESTRICTA DE ESTA SESIÓN: `run_command`, bash, terminal y cualquier herramienta "
                 "de edición están BLOQUEADAS en este modo; llamar una abortará este turno. Usa ÚNICAMENTE "
-                "`read_file` (o `view_file`) en paralelo sobre rutas del workspace o de 'Material a revisar'.\n"
+                "`read_file` (o `view_file`) en paralelo sobre rutas del workspace o de 'Material a revisar'.\n\n"
             )
-        contrato = ((getattr(a, "contrato", None) or cfg["contrato"]).rstrip()
-                    + (" " + regla_esq if esquema else "") + ("\n" + refuerzo_claude if refuerzo_claude else "\n") + "\nTAREA:\n")
-        prompt = contrato + tarea
+            cierre_claude = (
+                "\n\n[RECORDATORIO FINAL: NO llames a run_command/bash/terminal ni edites archivos "
+                "(están BLOQUEADOS y abortan el turno). Usa SOLO read_file y emite la respuesta.]"
+            )
+        contrato = (refuerzo_claude + (getattr(a, "contrato", None) or cfg["contrato"]).rstrip()
+                    + (" " + regla_esq if esquema else "") + "\n\nTAREA:\n")
+        tarea_completa = tarea + cierre_claude
+        prompt = contrato + tarea_completa
         if len(prompt) > cfg["limite_argumento"]:
             tmp = tmp or tempfile.mkdtemp(prefix="agy_delegar_")
             larga = os.path.join(tmp, "instruccion.txt")
             with open(larga, "w", encoding="utf-8") as f:
-                f.write(tarea)
+                f.write(tarea_completa)
             add_dirs.append(tmp)
-            prompt = contrato + f"La tarea completa está en {larga}: léela y cúmplela."
+            prompt = contrato + f"La tarea completa está en {larga}: léela y cúmplela." + cierre_claude
 
         cmd = [AGY, "-p", prompt, "--model", modelo, "--output-format", "json",
                "--print-timeout", f"{a.timeout}s", "--disable-slash-commands"]
@@ -1082,7 +1088,12 @@ def _ejecutar_una(cfg, a, cwd, modelo, seleccion, etiqueta, esquema, rutas_lote,
     status = datos.get("status", "?")
     status_orig = status
     conv = datos.get("conversation_id", "")
-    duracion = datos.get("duration_seconds") or 0
+    dur_proc = max(0.0, time.time() - t0)
+    dur_agy = datos.get("duration_seconds")
+    if isinstance(dur_agy, (int, float)) and 0 < dur_agy <= a.timeout + 120:
+        duracion = float(dur_agy)
+    else:
+        duracion = min(dur_proc, float(a.timeout + 60))
     ULTIMA.update(conv=conv, modelo=mod_actual, seleccion=sel_actual, rechazadas=rechazadas)
 
     # agy 1.4.2 devuelve rc 0, SUCCESS y response vacía también cuando se agota --print-timeout;
@@ -1345,11 +1356,17 @@ def flujo_implementar(cfg, a, cwd, modelo, seleccion, etiqueta, esquema, stdin_b
                 del val[p]
         else:
             val[:] = [p for p in val if not _es_propio(p)]
-    if codigo in (0, 4) and escritura_bloqueada(ULTIMA.get("rechazadas")) and not any(cambios.values()):
-        _guardar_veto_escritura(cwd, ULTIMA.get("rechazadas"))
-        log(f"agy denegó la escritura ({ULTIMA.get('rechazadas')}) y no cambió nada: cacheado veto y repito el encargo "
-            "por --modo parche --aplicar")
-        return _implementar_via_parche(cfg, a, cwd, modelo, seleccion, etiqueta, stdin_bytes, diff_bytes, nuevas)
+    tiene_cambios = any(cambios[k] for k in ("modificados", "nuevos", "borrados", "sin_copia"))
+    if codigo in (0, 4) and escritura_bloqueada(ULTIMA.get("rechazadas")):
+        if not tiene_cambios:
+            _guardar_veto_escritura(cwd, ULTIMA.get("rechazadas"))
+            log(f"agy denegó la escritura ({ULTIMA.get('rechazadas')}) y no cambió nada: cacheado veto y repito el encargo "
+                "por --modo parche --aplicar")
+            return _implementar_via_parche(cfg, a, cwd, modelo, seleccion, etiqueta, stdin_bytes, diff_bytes, nuevas)
+        if codigo == 4:
+            _guardar_veto_escritura(cwd, ULTIMA.get("rechazadas"))
+            log(f"AVISO: agy dejó cambios parciales antes de denegar write_file ({ULTIMA.get('rechazadas')}); "
+                "cacheado veto y revisa el diff (usa --modo parche --aplicar si falta algo)")
     notas_formato = ap_.ajustar_formato(cambios, antes)
     raiz, _ = ap_.git_raiz(cwd)
     diff, (mas, menos) = ap_.diff_de_cambios(cambios, raiz)
@@ -1487,7 +1504,7 @@ def main():
             modelo = cfg["alias"].get("carbon", "gemini-4-carbon-high")
             seleccion = "auto-carbon"
         elif escalon_esperado == "argon" and not os.environ.get("AGY_MODELO"):
-            modelo = cfg["alias"].get("argon", "gemini-4-argon-medium")
+            modelo = cfg["alias"].get("argon", "gemini-pro-orchestrator-argon")
             seleccion = "auto-argon"
         elif escalon_esperado == "neon" and not os.environ.get("AGY_MODELO"):
             modelo = cfg["alias"].get("neon", "gemini-4-neon-high")

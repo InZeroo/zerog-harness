@@ -515,19 +515,24 @@ try:
             prompts_vistos.append(cmd[cmd.index("-p") + 1])
             if intentos[0] == 1:
                 return 1, "", "error: failed to start conversation: backend returned an empty conversation id"
-            return 0, '{"status":"SUCCESS","response":"OK a.py:1","usage":{"total_tokens":10},"duration_seconds":0.5,"conversation_id":"c-retry"}', ""
+            return 0, '{"status":"SUCCESS","response":"OK a.py:1","usage":{"total_tokens":10},"duration_seconds":181645.9,"conversation_id":"c-retry"}', ""
         D.correr = correr_arranque
         D.registrar = lambda *x: None
         D.registrar_auditoria = lambda *x: None
         D.refrescar_cuota_bg_si_vieja = lambda *x: None
         D.time.sleep = lambda *x: None
         a_sonnet = argparse.Namespace(modelo="sonnet", modo=None, instruccion="Audita", seguir=None, timeout=60, crudo=False)
-        rc_s, txt_s, _, _ = D._ejecutar_una({"contrato": "Contrato base.", "limite_argumento": 24000, "alias": D.DEFECTO["alias"]},
-                                             a_sonnet, f_arr, "claude-sonnet-5-5-high", "explicito", "revision-cruzada", "", [], None, None, True)
+        rc_s, txt_s, dur_s, _ = D._ejecutar_una({"contrato": "Contrato base.", "limite_argumento": 24000, "alias": D.DEFECTO["alias"]},
+                                                 a_sonnet, f_arr, "claude-sonnet-5-5-high", "explicito", "revision-cruzada", "", [], None, None, True)
         check("reintento arranque empty conversation id recupera en intento 2",
               rc_s == 0 and intentos[0] == 2 and "OK a.py:1" in txt_s, (rc_s, intentos, txt_s))
-        check("contrato Sonnet incluye refuerzo explícito anti-run_command",
-              prompts_vistos and "BLOQUEADAS" in prompts_vistos[0] and "run_command" in prompts_vistos[0])
+        check("contrato Sonnet abre con bloqueo y cierra con RECORDATORIO FINAL",
+              prompts_vistos and prompts_vistos[0].startswith("RESTRICCIÓN ESTRICTA")
+              and "[RECORDATORIO FINAL:" in prompts_vistos[0])
+        check("duración inflada por hibernación (>timeout+120) se acota al tiempo real del proceso",
+              dur_s <= 120.0, dur_s)
+        check("alias argon/normal/fino apuntan a gemini-pro-orchestrator-argon (agy 1.5.25)",
+              all(D.DEFECTO["alias"][k] == "gemini-pro-orchestrator-argon" for k in ("argon", "normal", "fino")))
     finally:
         D.correr, D.registrar, D.registrar_auditoria, D.refrescar_cuota_bg_si_vieja, D.time.sleep = orig_exec_deps
         shutil.rmtree(f_arr, ignore_errors=True)

@@ -45,7 +45,7 @@ def main():
             llamadas.clear()
             sys.argv = ["agy_delegar.py", "Revisa plan", "--esquema", "revision_plan.json", "--cwd", d]
             assert ad.main() == 0
-            assert llamadas == ["gemini-4-argon-medium"], f"Test 2 fallo: {llamadas}"
+            assert llamadas == ["gemini-pro-orchestrator-argon"], f"Test 2 fallo: {llamadas}"
 
             # 3. --modelo rapido -> gemini-4-hydrogen-medium
             llamadas.clear()
@@ -71,25 +71,25 @@ def main():
             llamadas.clear()
             sys.argv = ["agy_delegar.py", "Revisa plan", "--modelo", "argon", "--etiqueta", "revision-plan", "--cwd", d]
             assert ad.main() == 0
-            assert llamadas == ["gemini-4-argon-medium", "gemini-4-neon-xhigh"], f"Test 5 fallo: {llamadas}"
+            assert llamadas == ["gemini-pro-orchestrator-argon", "gemini-4-neon-xhigh"], f"Test 5 fallo: {llamadas}"
 
-            # 6. Cascada triple Argon 429 -> Neon xhigh -> Hydrogen xhigh -> Flash high
+            # 6. Cascada triple Argon 429 -> Neon xhigh -> Hydrogen xhigh -> Sonnet
             def fake_correr_triple_429(cmd, cwd, timeout):
                 modelo = cmd[cmd.index("--model") + 1]
                 llamadas.append(modelo)
                 if "argon" in modelo or "neon" in modelo or "hydrogen" in modelo:
                     return 3, "", '{"status":"RESOURCE_EXHAUSTED","error_code":429,"message":"increase your limits"}'
-                return 0, '{"status":"SUCCESS","response":"Rescatado por Flash archivo.py:9","usage":{"input_tokens":10,"output_tokens":5,"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":15},"duration_seconds":1.5,"conversation_id":"c3"}', ""
+                return 0, '{"status":"SUCCESS","response":"Rescatado por Sonnet archivo.py:9","usage":{"input_tokens":10,"output_tokens":5,"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":15},"duration_seconds":1.5,"conversation_id":"c3"}', ""
 
             ad.correr = fake_correr_triple_429
             llamadas.clear()
             sys.argv = ["agy_delegar.py", "Revisa plan", "--modelo", "argon", "--etiqueta", "revision-plan", "--cwd", d]
             assert ad.main() == 0
             assert llamadas == [
-                "gemini-4-argon-medium",
+                "gemini-pro-orchestrator-argon",
                 "gemini-4-neon-xhigh",
                 "gemini-4-hydrogen-xhigh",
-                "gemini-3.8-flash-high",
+                "claude-sonnet-5-5-high",
             ], f"Test 6 fallo: {llamadas}"
 
             # 7. Todos los --modo (9 presets)
@@ -228,10 +228,9 @@ def main():
             assert ad.main() == 0
             assert llamadas == [
                 "gemini-4-carbon-high",
-                "gemini-4-argon-high",
+                "gemini-pro-orchestrator-argon",
                 "gemini-4-neon-xhigh",
                 "gemini-4-hydrogen-xhigh",
-                "gemini-3.8-flash-high",
                 "claude-sonnet-5-5-high",
             ]
 

@@ -43,6 +43,7 @@ def main():
         expected_agy = inst._norm(skill_dir / "agy_delegar.py")
         assert expected_agy in rendered_skill
         assert (claude_home / "hooks" / "lectura_grande.py").is_file()
+        assert (claude_home / "hooks" / "subagentes_antigravity.py").is_file()
         assert (claude_home / "hooks" / "rescate_compactacion.py").is_file()
         assert (skill_dir / "agy_parche.py").is_file()
         assert len(list((skill_dir / "esquemas").glob("*.json"))) == 14
@@ -50,7 +51,7 @@ def main():
         s_after = json.loads((claude_home / "settings.json").read_text(encoding="utf-8"))
         assert "Bash(git status)" in s_after["permissions"]["allow"]
         assert f"Bash(python {expected_agy} *)" in s_after["permissions"]["allow"]
-        assert len(s_after["hooks"]["PreToolUse"]) == 2
+        assert len(s_after["hooks"]["PreToolUse"]) == 3
         assert len(s_after["hooks"]["SessionStart"]) == 1
         assert len(s_after["hooks"]["Stop"]) == 1
 
@@ -67,6 +68,7 @@ def main():
         assert s_uninst["hooks"]["PreToolUse"][0]["hooks"][0]["command"] == "other-hook.sh"
         assert s_uninst["hooks"]["SessionStart"] == []
         assert not (claude_home / "hooks" / "lectura_grande.py").exists()
+        assert not (claude_home / "hooks" / "subagentes_antigravity.py").exists()
         assert not (skill_dir / "agy_delegar.py").exists()
         assert (skill_dir / "uso.csv").exists(), "User telemetry must be preserved on uninstall"
         assert (skill_dir / "config.json").exists(), "User config.json preserved unless --force-config"

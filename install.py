@@ -19,7 +19,7 @@ HOOKS_SRC = ROOT / "hooks"
 TEMPLATES_DIR = ROOT / "templates"
 
 STATIC_SKILL_FILES = ("agy_delegar.py", "agy_parche.py", "auditar_modelos.py", "configurador.pyw", "icono.ico")
-HOOK_FILES = ("lectura_grande.py", "rescate_compactacion.py")
+HOOK_FILES = ("lectura_grande.py", "rescate_compactacion.py", "subagentes_antigravity.py")
 USER_DATA_FILES = ("uso.csv", "auditoria.csv", "cuota_cache.json")
 
 
@@ -155,6 +155,7 @@ def install(args: argparse.Namespace) -> int:
     agy_script = _norm(skill_dest / "agy_delegar.py")
     py_cmd = _python_cmd(args.python)
     lectura_path = _norm(hooks_dest / "lectura_grande.py")
+    subagentes_path = _norm(hooks_dest / "subagentes_antigravity.py")
     rescate_path = _norm(hooks_dest / "rescate_compactacion.py")
 
     if not args.dry_run:
@@ -196,10 +197,12 @@ def install(args: argparse.Namespace) -> int:
         if not args.no_hooks:
             c1 = _upsert_hook(settings, "PreToolUse", "Read|Grep|Bash|PowerShell",
                               f"{py_cmd} {lectura_path}", "lectura_grande.py", 10)
-            c2 = _upsert_hook(settings, "SessionStart", "compact",
+            c2 = _upsert_hook(settings, "PreToolUse", "Agent|Task",
+                              f"{py_cmd} {subagentes_path}", "subagentes_antigravity.py", 10)
+            c3 = _upsert_hook(settings, "SessionStart", "compact",
                               f"{py_cmd} {rescate_path}", "rescate_compactacion.py", 30,
                               "Restoring literal context and background Antigravity tasks...")
-            changed = changed or c1 or c2
+            changed = changed or c1 or c2 or c3
 
         if changed:
             if args.dry_run:
@@ -238,6 +241,7 @@ def uninstall(args: argparse.Namespace) -> int:
             changed = _remove_permissions(settings, agy_script) or changed
         if not args.no_hooks:
             changed = _remove_hook_marker(settings, "PreToolUse", "lectura_grande.py") or changed
+            changed = _remove_hook_marker(settings, "PreToolUse", "subagentes_antigravity.py") or changed
             changed = _remove_hook_marker(settings, "SessionStart", "rescate_compactacion.py") or changed
         if changed:
             if args.dry_run:

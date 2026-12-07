@@ -63,16 +63,16 @@ Model IDs live in [`skill/config.json`](skill/config.json) (and are editable via
 | :--- | :--- | :--- |
 | **1. Hydrogen** *(default)* | `hydrogen`, `hydrogen-xhigh`, `rapido` (`-medium`) | Repo exploration, call-impact analysis, docs↔code consistency, log triage (`--modo logs`), synthesis (`--modo sintesis`), routine diff checks (`--modo verificar`), parallel batches (`--lote`) |
 | **2. Neon** | `neon`, `neon-xhigh`, `orquestador-neon` | Subtle logic / concurrency / Win32-COM-FFI / GPU diffs (`--modo verificar-neon`), test coverage audits (`--modo pruebas`), hard bugs (`diagnostico-neon`), tie-breakers (`desempate`) |
-| **3. Argon** | `argon` (`normal`), `argon-high` (`fino`), `orquestador-argon` | Joint architecture planning (`revision_plan.json`), critical code diffs (`revision-diff`), design second opinions (`segunda-opinion`) |
+| **3. Argon** | `argon` (`normal`, `fino`, `orquestador-argon`) | Joint architecture planning (`revision_plan.json`), critical code diffs (`revision-diff`), design second opinions (`segunda-opinion`) |
 | **4. Carbon** *(frontier)* | `carbon`, `carbon-medium`, `orquestador-carbon` | High-stakes security/CWE/auth/payment audits (`--modo verificar-carbon`), extreme multi-module plans (`revision-plan-critico`) |
-| **5. Flash** | `flash`, `flash-low` | Pure mechanical symbol inventories (`triaje`) & last-mile Gemini fallback |
+| **5. Flash** *(light tier)* | `flash`, `flash-low` (`gemini-4-hydrogen-low` in `agy 1.5.25`) | Pure mechanical symbol inventories (`triaje`) & lightweight runs |
 | **6. Separate Pool** *(Claude/GPT)* | `sonnet`, `opus`, `gpt` | Cross-family review (`revision-cruzada`) via an independent `/usage` pool, or automatic fallback when Gemini hits `429` |
 
-### 2. Automatic 6-Level `429` Fallback Cascade
+### 2. Automatic `429` Fallback Cascade (`agy 1.5.25`)
 Never manually downgrade an Argon/Carbon review out of quota fear — `agy_delegar.py` handles `RESOURCE_EXHAUSTED` (`429`) automatically in one invocation:
 
 ```
-Carbon -> Argon High -> Neon XHigh -> Hydrogen XHigh -> Flash High -> Sonnet (Claude/GPT pool)
+Carbon -> Orchestrator Argon -> Neon XHigh -> Hydrogen XHigh -> Sonnet (Claude/GPT pool)
 ```
 
 ### 3. Nine Structured `--modo` Presets (with JSON Schemas)
@@ -103,6 +103,8 @@ python agy_delegar.py --cuota
   - Preserves unverified `verif_edits` across `compact_boundary` until verification runs.
 - **`hooks/rescate_compactacion.py` (`SessionStart` `compact`):**
   - Deterministic `<0.2s` compaction recovery rescuing modified files, recent reads, tool errors, last 6 user prompts, quota summary, AND background `agy_delegar.py` tasks (`LISTA SIN LEER` vs `EN CURSO` + exact `.output` path).
+- **`hooks/subagentes_antigravity.py` (`PreToolUse`: `Agent|Task`):**
+  - Blocks native Anthropic subagents (`Explore`, `Plan`, `general-purpose`) except `web-fetch` / `statusline-setup` and redirects them to `agy_delegar.py` (`--modo mapa`, `--modo plan`, etc.), keeping subagent token spend inside Antigravity.
 - **Bridge resilience (`agy_delegar.py`) & validated edits (`agy_parche.py`):**
   - Built-in `--git-diff` / `--diff-ref` (strips `.env`, `*.pem`, `*.key`, credentials).
   - Parallel `--lote` chunking (only for `hydrogen`/`flash`/`gpt`, blocked on `argon`/`neon`/`carbon`/`opus`/`sonnet`).
@@ -165,8 +167,9 @@ Covers:
 2. `tests/test_agy_parche.py` — Validated search/replace patches, EOL/BOM/cp1252 restoration, junctions/symlinks, `vetos_escritura.json` cache, Claude read-only enforcement, and startup transient retry.
 3. `tests/test_lectura_grande.py` — `>60 KB` deny, `Read`/`Grep`/PowerShell `[IO.File]::ReadAllLines` counters, cross-compaction `verif_edits`, expired `gemini_5h_reset` handling, and post-`.output` grace window.
 4. `tests/test_rescate_compactacion.py` — Literal recovery, background `agy` task detection (`LISTA SIN LEER` / `EN CURSO` with lookback), and `5h` reset invalidation.
-5. `tests/test_auditar_modelos.py` — CSV/JSONL transcript parsing, `--modo`/`--cuota`/`--ayuda`/`BYPASS`/`prefijo_roto`, `py_compile`/`grep` filtering, `uso.csv`↔`auditoria.csv` matching, and headless Tkinter smoke test.
-6. `tests/test_install.py` — `--dry-run`, clean install, idempotency, third-party hook preservation, `SKILL.md` template rendering, and `--uninstall`.
+5. `tests/test_subagentes_antigravity.py` — `Agent|Task` interception (`Explore`/`Plan` redirect, `web-fetch` exemption, `.off` toggle).
+6. `tests/test_auditar_modelos.py` — CSV/JSONL transcript parsing, `--modo`/`--cuota`/`--ayuda`/`BYPASS`/`prefijo_roto`, `py_compile`/`grep` filtering, `uso.csv`↔`auditoria.csv` matching, and headless Tkinter smoke test.
+7. `tests/test_install.py` — `--dry-run`, clean install, idempotency, third-party hook preservation, `SKILL.md` template rendering, and `--uninstall`.
 
 ---
 

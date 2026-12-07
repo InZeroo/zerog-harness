@@ -32,11 +32,11 @@ Los IDs de modelo viven en [`skill/config.json`](skill/config.json) (editables a
 | **5. Flash** | `flash`, `flash-low` | Listados mecánicos puros (`triaje`) y último peldaño Gemini del fallback |
 | **6. Bolsa separada** *(Claude/GPT)* | `sonnet`, `opus`, `gpt` | Revisión cruzada multi-familia (`revision-cruzada`) o desvío automático cuando la ventana de 5 h de Gemini baja `<20 %` |
 
-### 2. Cascada automática `429` de 6 niveles
-Nunca bajes manualmente un plan o diff crítico por miedo a la cuota; ante `RESOURCE_EXHAUSTED` (`429`), `agy_delegar.py` desciende en una sola invocación:
+### 2. Cascada automática `429` (`agy 1.5.25`)
+Nunca bajes manualmente un plan o diff crítico por miedo a la cuota; ante `RESOURCE_EXHAUSTED` (`429`), `agy_delegar.py` desciende en una sola invocación (actualizado a `agy 1.5.25`, donde Argon apunta a `gemini-pro-orchestrator-argon` y `flash` a `gemini-4-hydrogen-low`):
 
 ```
-Carbon -> Argon High -> Neon XHigh -> Hydrogen XHigh -> Flash High -> Sonnet (bolsa Claude/GPT)
+Carbon -> Orquestador Argon -> Neon XHigh -> Hydrogen XHigh -> Sonnet (bolsa Claude/GPT)
 ```
 
 ### 3. Modos JSON listos (`--modo`)
@@ -52,6 +52,7 @@ Cada modo en [`skill/esquemas/`](skill/esquemas/) fija modelo, etiqueta y JSON S
 ### 5. Hooks resilientes a compactaciones + auto-rescates
 - **[`hooks/lectura_grande.py`](hooks/lectura_grande.py) (`PreToolUse`: `Read|Grep|Bash|PowerShell`):** bloquea lecturas enteras `>60 KB`, contabiliza ráfagas de exploración (incluyendo PowerShell `[IO.File]::ReadAllLines` / `Get-Content` / `Select-String`) y escrituras delegadas, conserva `verif_edits` entre compactaciones hasta verificar, y concede una ventana de gracia breve (`90 s` / `4` lecturas acotadas) al verificar citas tras leer `tasks/*.output`.
 - **[`hooks/rescate_compactacion.py`](hooks/rescate_compactacion.py) (`SessionStart` `compact`):** recupera de forma determinista archivos editados/leídos, errores recientes, instrucciones del usuario, cuota en caché y tareas `agy_delegar.py` en segundo plano (`LISTA SIN LEER` o `EN CURSO` + ruta exacta al `.output`).
+- **[`hooks/subagentes_antigravity.py`](hooks/subagentes_antigravity.py) (`PreToolUse`: `Agent|Task`):** intercepta subagentes de Anthropic (`Explore`, `Plan`, `general-purpose`, excepto `web-fetch` y `statusline-setup`) y redirige a `agy_delegar.py` (`--modo mapa`, `--modo plan`, etc.).
 - **Resiliencia en [`skill/agy_delegar.py`](skill/agy_delegar.py):** `--git-diff` interno sin pipes ni secretos, `--lote` en paralelo para Hydrogen/Flash/GPT, reintento automático de arranque ante `empty conversation id`, refuerzo anti-`command` para `sonnet`/`opus`, filtro ampliado de binarios/multimedia, rescate tras `exit 5` (`PRINT_TIMEOUT`), y auto-reintento en la misma conversación tras `exit 4` (`denied_actions`, `RESCATE_RECHAZADA`).
 
 ---
